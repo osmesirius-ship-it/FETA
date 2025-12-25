@@ -178,7 +178,21 @@ fi
 
 print_header "Performance Testing"
 
-if rg_or_grep "k6" "${PROJECT_ROOT}" || rg_or_grep "artillery" "${PROJECT_ROOT}" || rg_or_grep "autocannon" "${PROJECT_ROOT}"; then
+PERF_TOOL_FOUND=0
+
+if [[ -f "${BACKEND_DIR}/package.json" ]]; then
+  if rg_or_grep "\"k6\"" "${BACKEND_DIR}/package.json" || rg_or_grep "\"artillery\"" "${BACKEND_DIR}/package.json" || rg_or_grep "\"autocannon\"" "${BACKEND_DIR}/package.json"; then
+    PERF_TOOL_FOUND=1
+  fi
+fi
+
+for dir in perf performance loadtest loadtests k6 artillery autocannon; do
+  if [[ -d "${PROJECT_ROOT}/${dir}" ]]; then
+    PERF_TOOL_FOUND=1
+  fi
+done
+
+if [[ "${PERF_TOOL_FOUND}" -eq 1 ]]; then
   pass "Performance testing tooling detected"
 else
   warn "No performance testing tooling detected"
